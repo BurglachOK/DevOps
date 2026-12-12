@@ -74,7 +74,7 @@ install_docker_and_compose() {
     ${SUDO} apt-get install -y "${packages_to_install[@]}"
   fi
 
-  # Додаємо поточного користувача (якщо запущено через sudo) до групи docker
+  # Додаємо поточного користувача до Docker
   if [[ -n "${SUDO_USER:-}" ]]; then
     ${SUDO} usermod -aG docker "${SUDO_USER}" || true
   fi
@@ -125,7 +125,7 @@ install_django() {
   fi
 
   echo "Встановлення Django через pip..."
-  # У нових Ubuntu/Debian (PEP 668) pip може вимагати --break-system-packages для глобального встановлення
+  
   if python3 -m pip install --upgrade pip >/dev/null 2>&1; then
     :
   fi
