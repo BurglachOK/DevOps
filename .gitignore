@@ -2,3 +2,10 @@
 terraform.tfstate
 terraform.tfstate.backup
 /.terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+__pycache__/
+
+/rest

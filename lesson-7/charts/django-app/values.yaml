@@ -1,0 +1,32 @@
+image:
+  repository: 564702092441.dkr.ecr.eu-north-1.amazonaws.com/lesson-7-django
+  tag: v2
+  pullPolicy: IfNotPresent
+
+service:
+  type: LoadBalancer
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+config:
+  POSTGRES_DB: "less-4"
+  POSTGRES_USER: "postgres"
+  POSTGRES_PASSWORD: "postgres"
+  POSTGRES_HOST: "db"
+  POSTGRES_PORT: "5432"
+  DJANGO_SECRET_KEY: "dev-secret-key-change-in-production"
+  DJANGO_DEBUG: "False"
+  DJANGO_ALLOWED_HOSTS: "*"
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
