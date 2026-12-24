@@ -78,3 +78,9 @@ resource "aws_eks_addon" "metrics_server" {
   resolve_conflicts_on_create = "OVERWRITE"
   depends_on                  = [aws_eks_node_group.this]
 }
+
+# Lets Kubernetes service accounts use IAM roles (IRSA)
+resource "aws_iam_openid_connect_provider" "this" {
+  url            = aws_eks_cluster.this.identity[0].oidc[0].issuer
+  client_id_list = ["sts.amazonaws.com"]
+}

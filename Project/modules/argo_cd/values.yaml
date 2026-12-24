@@ -1,0 +1,8 @@
+server:
+  service:
+    type: LoadBalancer
+
+configs:
+  cm:
+    # Check Git every 60 seconds
+    timeout.reconciliation: 60s

@@ -12,5 +12,5 @@ variable "private_subnet_ids" {
 
 variable "instance_type" {
   type    = string
-  default = "t3.small"
+  default = "m7i-flex.large"
 }

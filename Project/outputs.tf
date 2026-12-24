@@ -21,3 +21,20 @@ output "eks_cluster_name" {
 output "eks_cluster_endpoint" {
   value = module.eks.cluster_endpoint
 }
+
+output "jenkins_admin_password" {
+  value     = module.jenkins.admin_password
+  sensitive = true
+}
+
+output "jenkins_url_command" {
+  value = module.jenkins.url_command
+}
+
+output "argocd_url_command" {
+  value = module.argo_cd.url_command
+}
+
+output "argocd_password_command" {
+  value = module.argo_cd.password_command
+}

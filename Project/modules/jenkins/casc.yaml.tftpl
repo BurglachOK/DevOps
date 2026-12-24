@@ -1,0 +1,37 @@
+jenkins:
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: AWS_REGION
+            value: "${region}"
+          - key: ECR_REPO
+            value: "${ecr_repo}"
+          - key: CHART_REPO
+            value: "${chart_repo_url}"
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - usernamePassword:
+              id: github
+              scope: GLOBAL
+              username: "$${GITHUB_USER}"
+              password: "$${GITHUB_TOKEN}"
+jobs:
+  - script: |
+      pipelineJob('django-cicd') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('${app_repo_url}')
+                  credentials('github')
+                }
+                branch('*/${app_branch}')
+              }
+            }
+            scriptPath('Project/Jenkinsfile')
+          }
+        }
+      }

@@ -1,0 +1,28 @@
+controller:
+  serviceType: LoadBalancer
+  additionalPlugins:
+    - job-dsl
+    - credentials-binding
+  containerEnv:
+    - name: GITHUB_USER
+      valueFrom:
+        secretKeyRef:
+          name: github-credentials
+          key: username
+    - name: GITHUB_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: github-credentials
+          key: token
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "2"
+      memory: "3Gi"
+
+persistence:
+  enabled: true
+  storageClass: ebs-gp3
+  size: 8Gi

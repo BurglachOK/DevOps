@@ -1,6 +1,6 @@
 image:
-  repository: 564702092441.dkr.ecr.eu-north-1.amazonaws.com/lesson-7-django
-  tag: v2
+  repository: 564702092441.dkr.ecr.eu-north-1.amazonaws.com/lesson-8-9-django
+  tag: "initial"
   pullPolicy: IfNotPresent
 
 service:

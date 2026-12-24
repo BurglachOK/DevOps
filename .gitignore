@@ -9,3 +9,7 @@ terraform.tfstate.backup
 __pycache__/
 
 /rest
+
+*.tfvars
+*.tfstate.*
+backend.tf.off

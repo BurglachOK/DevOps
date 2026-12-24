@@ -1,0 +1,67 @@
+pipeline {
+  agent {
+    kubernetes {
+      yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-kaniko
+  containers:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.23.2-debug
+      command: ["/busybox/cat"]
+      tty: true
+    - name: git
+      image: alpine/git:latest
+      command: ["cat"]
+      tty: true
+'''
+    }
+  }
+
+  options {
+    disableConcurrentBuilds()
+  }
+
+  triggers {
+    pollSCM('H/2 * * * *')
+  }
+
+  stages {
+    stage('Build and push image') {
+      steps {
+        script {
+          env.IMAGE_TAG = "${env.BUILD_NUMBER}-${env.GIT_COMMIT.take(7)}"
+        }
+        container('kaniko') {
+          sh '''#!/busybox/sh
+            /kaniko/executor \
+              --context "$WORKSPACE/Project/app" \
+              --dockerfile "$WORKSPACE/Project/app/Dockerfile" \
+              --destination "$ECR_REPO:$IMAGE_TAG"
+          '''
+        }
+      }
+    }
+
+    stage('Update Helm chart') {
+      steps {
+        container('git') {
+          withCredentials([usernamePassword(credentialsId: 'github', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+            sh '''
+              set -eu
+              git clone --branch main "https://$GIT_USER:$GIT_TOKEN@${CHART_REPO#https://}" chart-repo
+              cd chart-repo
+              sed -i "s|^  repository:.*|  repository: $ECR_REPO|; s|^  tag:.*|  tag: \\"$IMAGE_TAG\\"|" django-app/values.yaml
+              git config user.name "jenkins"
+              git config user.email "jenkins@example.com"
+              git add django-app/values.yaml
+              git commit -m "Deploy image $IMAGE_TAG"
+              git push origin main
+            '''
+          }
+        }
+      }
+    }
+  }
+}
