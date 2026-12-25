@@ -68,15 +68,19 @@ Jenkins pipeline:
 
 Commits by Jenkins:
 
-![Commit](screenshots/2nd_repo.png)
+![Chart repo commits](screenshots/2nd_repo.png)
 
 Argo CD:
 
 ![Argo CD](screenshots/argo.png)
 
-The app:
+The app before a code change:
 
-![Django](screenshots/django.png)
+![Django before](screenshots/django.png)
+
+After `git push`, built and deployed automatically:
+
+![Django after](screenshots/django_after_jenkins.png)
 
 ## Destroy
 
