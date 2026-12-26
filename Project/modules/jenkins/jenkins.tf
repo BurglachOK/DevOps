@@ -23,7 +23,7 @@ resource "kubernetes_storage_class_v1" "gp3" {
 
 # IAM role that allows only the Kaniko agent to push to this ECR repository
 resource "aws_iam_role" "kaniko" {
-  name = "lesson-8-9-jenkins-kaniko"
+  name = "final-project-jenkins-kaniko"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{

@@ -36,8 +36,8 @@ spec:
         container('kaniko') {
           sh '''#!/busybox/sh
             /kaniko/executor \
-              --context "$WORKSPACE/Project/app" \
-              --dockerfile "$WORKSPACE/Project/app/Dockerfile" \
+              --context "$WORKSPACE/Project/Django" \
+              --dockerfile "$WORKSPACE/Project/Django/Dockerfile" \
               --destination "$ECR_REPO:$IMAGE_TAG"
           '''
         }

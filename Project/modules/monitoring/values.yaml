@@ -1,0 +1,17 @@
+grafana:
+  fullnameOverride: grafana
+
+# EKS manages the control plane, so these cannot be scraped
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# No persistent volume: metrics are kept while the pod lives
+prometheus:
+  prometheusSpec:
+    retention: 1d

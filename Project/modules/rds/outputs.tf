@@ -9,31 +9,38 @@ output "reader_endpoint" {
 }
 
 output "port" {
-  value = local.port
+  description = "Port the database listens on"
+  value       = local.port
 }
 
 output "db_name" {
-  value = var.db_name
+  description = "Name of the initial database"
+  value       = var.db_name
 }
 
 output "engine" {
-  value = local.engine
+  description = "Engine in use, for example postgres or aurora-postgresql"
+  value       = local.engine
 }
 
 output "engine_version" {
-  value = data.aws_rds_engine_version.this.version_actual
+  description = "Exact engine version"
+  value       = data.aws_rds_engine_version.this.version_actual
 }
 
 output "security_group_id" {
-  value = aws_security_group.this.id
+  description = "ID of the database security group"
+  value       = aws_security_group.this.id
 }
 
 output "subnet_group_name" {
-  value = aws_db_subnet_group.this.name
+  description = "Name of the DB subnet group"
+  value       = aws_db_subnet_group.this.name
 }
 
 output "parameter_group_name" {
-  value = aws_db_parameter_group.this.name
+  description = "Name of the DB parameter group"
+  value       = aws_db_parameter_group.this.name
 }
 
 output "master_secret_arn" {

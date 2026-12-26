@@ -48,13 +48,13 @@ provider "helm" {
 
 module "s3_backend" {
   source      = "./modules/s3-backend"
-  bucket_name = "tfstate-lesson-8-9-burglach"
-  table_name  = "terraform-locks-lesson-8-9"
+  bucket_name = "tfstate-final-project-burglach"
+  table_name  = "terraform-locks-final-project"
 }
 
 module "vpc" {
   source          = "./modules/vpc"
-  name            = "lesson-8-9"
+  name            = "final"
   vpc_cidr        = "10.0.0.0/16"
   azs             = ["${var.region}a", "${var.region}b", "${var.region}c"]
   public_subnets  = ["10.0.1.0/24", "10.0.2.0/24", "10.0.3.0/24"]
@@ -63,12 +63,12 @@ module "vpc" {
 
 module "ecr" {
   source = "./modules/ecr"
-  name   = "lesson-8-9-django"
+  name   = "final-django"
 }
 
 module "eks" {
   source             = "./modules/eks"
-  cluster_name       = "lesson-8-9-eks"
+  cluster_name       = "final-project-eks"
   public_subnet_ids  = module.vpc.public_subnet_ids
   private_subnet_ids = module.vpc.private_subnet_ids
   depends_on         = [module.vpc]
@@ -92,17 +92,24 @@ module "jenkins" {
 module "argo_cd" {
   source         = "./modules/argo_cd"
   chart_repo_url = var.chart_repo_url
-  depends_on     = [module.eks, module.vpc]
+  depends_on     = [module.eks, module.vpc, kubernetes_secret_v1.django]
 }
 
 module "rds" {
   source = "./modules/rds"
 
-  name       = "lesson-10-db"
+  name       = "final-project-db"
   use_aurora = var.use_aurora
   engine     = "postgres"
+  password   = random_password.db.result
 
-  vpc_id              = module.vpc.vpc_id
-  subnet_ids          = module.vpc.private_subnet_ids
-  allowed_cidr_blocks = ["10.0.0.0/16"]
+  vpc_id     = module.vpc.vpc_id
+  subnet_ids = module.vpc.private_subnet_ids
+  # Only the private subnets, where the EKS nodes run, can reach the database
+  allowed_cidr_blocks = ["10.0.4.0/24", "10.0.5.0/24", "10.0.6.0/24"]
+}
+
+module "monitoring" {
+  source     = "./modules/monitoring"
+  depends_on = [module.eks, module.vpc]
 }

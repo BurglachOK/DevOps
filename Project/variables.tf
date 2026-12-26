@@ -1,6 +1,7 @@
 variable "region" {
-  type    = string
-  default = "eu-north-1"
+  description = "AWS region"
+  type        = string
+  default     = "eu-north-1"
 }
 
 variable "app_repo_url" {
@@ -10,8 +11,9 @@ variable "app_repo_url" {
 }
 
 variable "app_branch" {
-  type    = string
-  default = "lesson-8-9"
+  description = "Branch that Jenkins builds"
+  type        = string
+  default     = "final-project"
 }
 
 variable "chart_repo_url" {
@@ -21,8 +23,9 @@ variable "chart_repo_url" {
 }
 
 variable "github_user" {
-  type    = string
-  default = "BurglachOK"
+  description = "GitHub user that owns the token"
+  type        = string
+  default     = "BurglachOK"
 }
 
 variable "github_token" {
@@ -32,7 +35,7 @@ variable "github_token" {
 }
 
 variable "use_aurora" {
-  description = "Create Aurora instead of a single RDS instance (not available on the AWS Free plan :D(written by S.Buriak))"
+  description = "Create an Aurora cluster instead of a single RDS instance. Aurora cannot be created on the AWS Free plan."
   type        = bool
   default     = false
 }

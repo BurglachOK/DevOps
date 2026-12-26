@@ -1,5 +1,5 @@
 controller:
-  serviceType: LoadBalancer
+  serviceType: ClusterIP
   additionalPlugins:
     - job-dsl
     - credentials-binding

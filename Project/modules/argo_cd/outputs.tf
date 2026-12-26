@@ -1,5 +1,5 @@
 output "url_command" {
-  value = "kubectl get svc argocd-server -n ${var.namespace}"
+  value = "kubectl port-forward svc/argocd-server 8081:443 -n ${var.namespace}"
 }
 
 output "password_command" {

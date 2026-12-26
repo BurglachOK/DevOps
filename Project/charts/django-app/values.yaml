@@ -1,5 +1,5 @@
 image:
-  repository: 564702092441.dkr.ecr.eu-north-1.amazonaws.com/lesson-8-9-django
+  repository: 564702092441.dkr.ecr.eu-north-1.amazonaws.com/final-django
   tag: "initial"
   pullPolicy: IfNotPresent
 
@@ -17,14 +17,11 @@ resources:
     memory: 256Mi
 
 config:
-  POSTGRES_DB: "less-4"
-  POSTGRES_USER: "postgres"
-  POSTGRES_PASSWORD: "postgres"
-  POSTGRES_HOST: "db"
-  POSTGRES_PORT: "5432"
-  DJANGO_SECRET_KEY: "dev-secret-key-change-in-production"
   DJANGO_DEBUG: "False"
   DJANGO_ALLOWED_HOSTS: "*"
+
+# Kubernetes Secret created by Terraform: database settings and Django secret key
+secretName: django-secrets
 
 autoscaling:
   minReplicas: 2
