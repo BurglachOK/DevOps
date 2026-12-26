@@ -17,7 +17,7 @@ variable "app_branch" {
 variable "chart_repo_url" {
   description = "Repository with the Helm chart that Argo CD watches"
   type        = string
-  default     = "https://github.com/BurglachOK/AgroCDhw8-9.git"
+  default     = "https://github.com/BurglachOK/ArgoCDhw8-9.git"
 }
 
 variable "github_user" {
@@ -29,4 +29,10 @@ variable "github_token" {
   description = "Set with TF_VAR_github_token, never commit it"
   type        = string
   sensitive   = true
+}
+
+variable "use_aurora" {
+  description = "Create Aurora instead of a single RDS instance (not available on the AWS Free plan :D(written by S.Buriak))"
+  type        = bool
+  default     = false
 }

@@ -38,3 +38,11 @@ output "argocd_url_command" {
 output "argocd_password_command" {
   value = module.argo_cd.password_command
 }
+
+output "db_endpoint" {
+  value = module.rds.endpoint
+}
+
+output "db_secret_arn" {
+  value = module.rds.master_secret_arn
+}

@@ -94,3 +94,15 @@ module "argo_cd" {
   chart_repo_url = var.chart_repo_url
   depends_on     = [module.eks, module.vpc]
 }
+
+module "rds" {
+  source = "./modules/rds"
+
+  name       = "lesson-10-db"
+  use_aurora = var.use_aurora
+  engine     = "postgres"
+
+  vpc_id              = module.vpc.vpc_id
+  subnet_ids          = module.vpc.private_subnet_ids
+  allowed_cidr_blocks = ["10.0.0.0/16"]
+}

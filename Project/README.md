@@ -1,4 +1,94 @@
-# Lesson 8-9: CI/CD with Jenkins and Argo CD
+# Universal Terraform module for databases
+
+`modules/rds` creates either a single RDS instance or an Aurora cluster, selected by `use_aurora`.
+In both cases it also creates a DB subnet group, a security group and a parameter group.
+
+## Important Notice: as im using free plan, i cannot create the Aurora, but im plan it looks like would work with this code.
+
+## Aurora on the AWS Free plan
+
+`use_aurora = true` could not be applied on my Free plan account.
+
+- [Terraform plan](screenshots/aurora-plan.txt): the resources the module would create
+- [AWS error](screenshots/aurora-error.txt): the reason it was refused
+
+## Usage
+
+```hcl
+module "rds" {
+  source = "./modules/rds"
+
+  name       = "lesson-10-db"
+  use_aurora = false
+  engine     = "postgres"
+
+  vpc_id              = module.vpc.vpc_id
+  subnet_ids          = module.vpc.private_subnet_ids
+  allowed_cidr_blocks = ["10.0.0.0/16"]
+}
+```
+
+## Variables
+
+| Name                      | Type           | Default      | Description                                                                  |
+| ------------------------- | -------------- | ------------ | ---------------------------------------------------------------------------- |
+| `name`                    | `string`       | required     | Name used for the database and all related resources                         |
+| `use_aurora`              | `bool`         | `false`      | true creates an Aurora cluster, false creates a single RDS instance          |
+| `engine`                  | `string`       | `"postgres"` | Database type: postgres or mysql (the Aurora engine is chosen automatically) |
+| `engine_version`          | `string`       | `null`       | Engine version. null uses the AWS default version                            |
+| `instance_class`          | `string`       | `null`       | Instance class. null uses db.t4g.micro (RDS) or db.t4g.medium (Aurora)       |
+| `multi_az`                | `bool`         | `false`      | RDS: standby in a second zone. Aurora: adds a reader instance                |
+| `vpc_id`                  | `string`       | required     | VPC for the database security group                                          |
+| `subnet_ids`              | `list(string)` | required     | Subnets for the DB subnet group, in at least two zones                       |
+| `allowed_cidr_blocks`     | `list(string)` | `[]`         | CIDR blocks allowed to connect to the database                               |
+| `port`                    | `number`       | `null`       | Database port. null uses 5432 (postgres) or 3306 (mysql)                     |
+| `db_name`                 | `string`       | `"appdb"`    | Name of the initial database                                                 |
+| `username`                | `string`       | `"dbadmin"`  | Master user name                                                             |
+| `password`                | `string`       | `null`       | Master password. null lets AWS generate it and store it in Secrets Manager   |
+| `parameters`              | `map(string)`  | `{}`         | Extra or overriding DB parameters, as name = value                           |
+| `cluster_parameters`      | `map(string)`  | `{}`         | Aurora only: cluster-level parameters, as name = value                       |
+| `allocated_storage`       | `number`       | `20`         | RDS only: storage size in GB                                                 |
+| `backup_retention_period` | `number`       | `1`          | Days to keep automated backups (Free plan allows at most 1)                  |
+| `publicly_accessible`     | `bool`         | `false`      | Whether instances get a public address                                       |
+| `skip_final_snapshot`     | `bool`         | `true`       | true deletes the database without a final snapshot                           |
+| `deletion_protection`     | `bool`         | `false`      | Blocks deletion of the database                                              |
+| `tags`                    | `map(string)`  | `{}`         | Tags added to all resources                                                  |
+
+## How to change the database
+
+| You want                    | Set                                        |
+| --------------------------- | ------------------------------------------ |
+| Aurora instead of RDS       | `use_aurora = true`                        |
+| MySQL instead of PostgreSQL | `engine = "mysql"`                         |
+| A specific version          | `engine_version = "16"`                    |
+| A bigger instance           | `instance_class = "db.t4g.small"`          |
+| High availability           | `multi_az = true`                          |
+| Other DB settings           | `parameters = { max_connections = "200" }` |
+
+Changing `use_aurora` or `engine` on an existing database **replaces it and deletes the data**.
+
+Parameter group defaults: `max_connections`, `log_statement` and `work_mem` for PostgreSQL.
+MySQL has no `log_statement` or `work_mem`, so it gets `slow_query_log` and `sort_buffer_size`.
+
+## Test only the database
+
+```bash
+cd examples/rds
+terraform init
+terraform apply
+terraform destroy
+```
+
+To see the Aurora version without creating it: `terraform plan -var use_aurora=true`.
+
+**AWS Free plan:** Aurora is only allowed in "express configuration", outside a VPC, which this module
+does not use. So on a Free plan account `use_aurora = true` works with `plan`, but `apply` is refused.
+
+Connections are only allowed from inside the VPC. The password is generated by AWS and stored in Secrets Manager.
+
+---
+
+# CI/CD: CI/CD with Jenkins and Argo CD
 
 Push code, and it gets to the cluster by itself. Jenkins builds the Django image with Kaniko,
 pushes it to ECR and writes the new tag into the chart repo. Argo CD sees the commit and updates EKS.
