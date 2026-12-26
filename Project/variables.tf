@@ -13,7 +13,7 @@ variable "app_repo_url" {
 variable "app_branch" {
   description = "Branch that Jenkins builds"
   type        = string
-  default     = "final-project"
+  default     = "final_project"
 }
 
 variable "chart_repo_url" {
